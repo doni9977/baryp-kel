@@ -22,100 +22,127 @@ function playNotificationSound() {
 }
 
 
-// TASK 7: 
+// --- START: Task 6 Logic (Loading Spinner) ---
 function validateRegistrationForm(event) {
-    const form = document.querySelector('.register-box form');
-    if (!form) return true;
+    const $form = $('.register-box form');
+    if (!$form.length) return true;
 
-    const fullName = document.getElementById('fullname').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const confirmPassword = document.getElementById('confirm-password').value;
+    // Сброс ошибок
+    $form.find('.error-message').remove();
+    $form.find('.input-error').removeClass('input-error');
 
+    const fullName = $('#fullname').val().trim();
+    const email = $('#email').val().trim();
+    const password = $('#password').val();
+    const confirmPassword = $('#confirm-password').val();
     let isValid = true;
 
-    function displayError(inputElement, message) {
-        let errorDiv = inputElement.nextElementSibling;
-        if (!errorDiv || !errorDiv.classList.contains('error-message')) {
-            errorDiv = document.createElement('div');
-            errorDiv.classList.add('error-message');
-            inputElement.parentNode.insertBefore(errorDiv, inputElement.nextSibling);
-        }
-        errorDiv.textContent = message;
-        inputElement.classList.add('input-error');
+    function displayError($inputElement, message) {
+        $inputElement.after(`<div class="error-message">${message}</div>`);
+        $inputElement.addClass('input-error');
         isValid = false;
     }
 
-    function clearErrors() {
-        document.querySelectorAll('.error-message').forEach(el => el.remove());
-        document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
-        isValid = true;
-    }
-
-    clearErrors();
-
-    if (fullName === '') {
-        displayError(document.getElementById('fullname'), 'Full name is required.');
-    }
-
+    if (fullName === '') displayError($('#fullname'), 'Full name is required.');
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (email === '') {
-        displayError(document.getElementById('email'), 'Email is required.');
-    } else if (!emailPattern.test(email)) {
-        displayError(document.getElementById('email'), 'Invalid email format.');
-    }
-
-    if (password === '') {
-        displayError(document.getElementById('password'), 'Password is required.');
-    } else if (password.length < 6) {
-        displayError(document.getElementById('password'), 'Password must be at least 6 characters.');
-    }
-
-    if (confirmPassword === '') {
-        displayError(document.getElementById('confirm-password'), 'Confirm password is required.');
-    } else if (password !== confirmPassword) {
-        displayError(document.getElementById('confirm-password'), 'Passwords do not match.');
-    }
-
+    if (email === '') displayError($('#email'), 'Email is required.');
+    else if (!emailPattern.test(email)) displayError($('#email'), 'Invalid email format.');
+    if (password === '') displayError($('#password'), 'Password is required.');
+    else if (password.length < 6) displayError($('#password'), 'Password must be at least 6 characters.');
+    if (confirmPassword === '') displayError($('#confirm-password'), 'Confirm password is required.');
+    else if (password !== confirmPassword) displayError($('#confirm-password'), 'Passwords do not match.');
+    
     if (!isValid) {
         event.preventDefault(); 
-        const registerButton = document.getElementById('register-btn');
-        if (registerButton) {
-            registerButton.classList.add('shake-animation'); // TASK 7: Add Animation
-            
-            setTimeout(() => {
-                registerButton.classList.remove('shake-animation');
-            }, 500); 
-        }
-    } else {
-        alert('Registration successful!'); 
+        $('#register-btn').addClass('shake-animation'); 
+        setTimeout(() => { $('#register-btn').removeClass('shake-animation'); }, 500); 
+        return;
     }
+
+    // Task 6: Логика спиннера
+    event.preventDefault(); 
+    const $button = $('#register-btn');
+    
+    $button.find('.button-text').text('Please wait...');
+    $button.find('.spinner-border').show();
+    $button.prop('disabled', true); 
+    
+    setTimeout(() => {
+        alert('Registration successful!'); 
+        $button.find('.button-text').text('Register');
+        $button.find('.spinner-border').hide();
+        $button.prop('disabled', false);
+        $form.get(0).reset(); 
+    }, 2000); 
+}
+// --- END: Task 6 Logic ---
+
+
+// --- START: Task 5 Logic (Animated Number Counter) ---
+function animateCounter($element) {
+    const target = parseInt($element.data('target'));
+    const suffix = $element.data('suffix');
+    const duration = 1500; 
+    const $this = $element;
+
+    $this.stop(true, true); 
+
+    $({ countNum: 0 }).animate({ countNum: target }, {
+        duration: duration,
+        easing: 'swing',
+        step: function() {
+            $this.text(Math.floor(this.countNum) + suffix);
+        },
+        complete: function() {
+            $this.text(target + suffix);
+        }
+    });
+}
+
+function resetCounter($element) {
+    $element.stop(true, true);
+    const initialText = '0' + $element.data('suffix');
+    $element.text(initialText);
 }
 
 
 function setupAccordion() {
-    const accordionHeaders = document.querySelectorAll('.accordion-header');
+    const $accordionHeaders = $('.accordion-header'); 
+    
+    $accordionHeaders.on('click', function() {
+        const $header = $(this);
+        const $content = $header.next('.accordion-content');
+        const isContentVisible = $header.hasClass('active');
 
-    accordionHeaders.forEach(header => {
-        header.addEventListener('click', () => {
-            const content = header.nextElementSibling;
-            const isContentVisible = content.style.maxHeight && content.style.maxHeight !== '0px';
-
-            document.querySelectorAll('.accordion-content').forEach(c => {
-                c.style.maxHeight = '0px';
-                c.previousElementSibling.classList.remove('active');
+        // 1. Сброс/закрытие всех остальных аккордеонов
+        $('.accordion-header').not($header).removeClass('active');
+        $('.accordion-content').not($content).css('maxHeight', '0px')
+            .find('.count-up').each(function() {
+                resetCounter($(this));
             });
 
-            if (!isContentVisible) {
-                content.style.maxHeight = content.scrollHeight + 'px';
-                header.classList.add('active');
-            }
-        });
+        // 2. Логика открытия/закрытия текущего аккордеона
+        if (isContentVisible) {
+            $content.css('maxHeight', '0px');
+            $header.removeClass('active');
+            $content.find('.count-up').each(function() {
+                resetCounter($(this));
+            });
+            
+        } else {
+            $content.css('maxHeight', $content.prop('scrollHeight') + 'px');
+            $header.addClass('active');
+            $content.find('.count-up').each(function() {
+                resetCounter($(this)); 
+                animateCounter($(this));
+            });
+        }
     });
 }
+// --- END: Task 5 Logic ---
 
 
-// TASK 6: 
+// --- Task 6: Popup Logic (оставляем, как есть) ---
 function setupPopup() {
     const openButton = document.querySelector('.hero-buttons .btn-filled'); 
     const closeButton = document.getElementById('popup-close');
@@ -126,7 +153,7 @@ function setupPopup() {
         openButton.addEventListener('click', (e) => {
             e.preventDefault();
             
-            playNotificationSound(); // TASK 6: Play sound on button click
+            playNotificationSound(); 
             
             if (popupOverlay) {
                 popupOverlay.style.display = 'flex';
@@ -155,27 +182,7 @@ function setupPopup() {
 }
 
 
-function setupBackgroundColorChanger() {
-    const button = document.getElementById('change-bg-btn');
-    const targetElement = document.getElementById('main-services-content'); 
-    
-    const colors = ['#f9f9f9', '#e0f7fa', '#fff3e0', '#fce4ec', '#e8f5e9']; 
-
-    let colorIndex = 0;
-
-    function changeColor() {
-        if (!targetElement) return;
-
-        colorIndex = (colorIndex + 1) % colors.length;
-        targetElement.style.backgroundColor = colors[colorIndex]; 
-    }
-
-    if (button) {
-        button.addEventListener('click', changeColor);
-    }
-}
-
-// TASK 1:
+// --- Task 1: Theme Toggle (оставляем, как есть) ---
 function setupThemeToggle() {
     const toggleButton = document.getElementById('theme-toggle-btn');
     const body = document.body;
@@ -207,7 +214,7 @@ function setupThemeToggle() {
     }
 }
 
-// TASK 4:
+// --- Task 4: Greeting (оставляем, как есть) ---
 function displayTimeBasedGreeting() {
     const greetingElement = document.getElementById('time-based-greeting');
     if (!greetingElement) return;
@@ -215,7 +222,6 @@ function displayTimeBasedGreeting() {
     const hour = new Date().getHours();
     let greeting;
 
-    // TASK 4: Use a switch statement to determine the greeting
     switch (true) {
         case (hour >= 5 && hour < 12):
             greeting = 'Good Morning! Have a Great Flight!';
@@ -233,7 +239,7 @@ function displayTimeBasedGreeting() {
     greetingElement.textContent = greeting;
 }
 
-// TASK 3: 
+// --- Contact Form (оставляем, как есть) ---
 function submitDataAsync(data, callback) {
     console.log('Simulating data submission:', data);
     
@@ -243,7 +249,6 @@ function submitDataAsync(data, callback) {
     }, 1000); 
 }
 
-// TASK 3:
 function setupContactFormSubmission() {
     const form = document.getElementById('contact-form');
     const successMessage = document.getElementById('contact-success-message');
@@ -274,7 +279,7 @@ function setupContactFormSubmission() {
     });
 }
 
-// TASK 4: 
+// --- Cities (оставляем, как есть) ---
 function renderCityCarousel() {
     const carouselInner = document.querySelector('.city-carousel');
     if (!carouselInner) return;
@@ -297,7 +302,6 @@ function renderCityCarousel() {
     });
 }
 
-// TASK 2:
 function setupCityGallery() {
     const mainCarouselWrapper = document.querySelector('.city-carousel-inner');
     const mainCarousel = document.querySelector('.city-carousel');
@@ -307,7 +311,6 @@ function setupCityGallery() {
     thumbnailsContainer.classList.add('city-thumbnails');
     mainCarouselWrapper.appendChild(thumbnailsContainer);
     
-    // TASK 4:
     const thumbnailsHTML = cityData.map((city, index) => `
         <img 
             src="${city.image}" 
@@ -325,7 +328,6 @@ function setupCityGallery() {
     thumbnailImages.forEach((thumbnail, index) => {
         thumbnail.addEventListener('click', (event) => {
             
-            // TASK 2: 
             citySlides.forEach(slide => slide.classList.remove('active'));
             citySlides[index].classList.add('active');
 
@@ -359,11 +361,8 @@ function updateDateTime() {
 }
 
 
-// --- START: jQuery-specific functions for Assignment 7 Part 1 ---
-
-// Task 1: Real-time Search and Live Filter (Services Page)
+// --- TASK 1: Live Filter (оставляем, как есть) ---
 function setupFlightClassFilter() {
-    // Используем .on('keyup') для фильтрации в реальном времени
     $('#class-filter-input').on('keyup', function() {
         const filterText = $(this).val().toLowerCase();
         
@@ -371,21 +370,20 @@ function setupFlightClassFilter() {
             const cardText = $(this).text().toLowerCase();
             
             if (cardText.includes(filterText)) {
-                $(this).show(); // Показать, если текст совпадает
+                $(this).show(); 
             } else {
-                $(this).hide(); // Скрыть, если текст не совпадает
+                $(this).hide(); 
             }
         });
     });
 }
 
-// Task 2: Autocomplete Search Suggestions (Home Page)
+// --- TASK 2: Autocomplete (оставляем, как есть) ---
 function setupCityAutocomplete() {
     const $input = $('#departure-city');
     const $suggestions = $('#city-suggestions');
     const cityNames = cityData.map(city => city.name);
 
-    // Фильтрация и отображение предложений
     $input.on('keyup', function() {
         const searchText = $(this).val().toLowerCase();
         
@@ -402,7 +400,6 @@ function setupCityAutocomplete() {
         
         if (filteredCities.length > 0) {
             filteredCities.forEach(cityName => {
-                // Создание элемента предложения и обработчик клика
                 const $item = $('<div>')
                     .addClass('suggestion-item')
                     .text(cityName)
@@ -425,7 +422,7 @@ function setupCityAutocomplete() {
     });
 }
 
-// Task 3: Search Highlighting (About Page)
+// --- TASK 3: Search Highlighting (оставляем, как есть) ---
 function setupSearchHighlighting() {
     const $contentArea = $('.about-details, .about-intro, .partners-section'); 
     const originalContent = {};
@@ -452,7 +449,6 @@ function setupSearchHighlighting() {
         
         const escapedKeyword = keyword.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
         const regex = new RegExp(`(${escapedKeyword})`, 'gi');
-        
         const replacement = '<span class="highlight">$1</span>';
 
         $contentArea.each(function() {
@@ -463,87 +459,39 @@ function setupSearchHighlighting() {
     });
 }
 
-function animateCounter($element) {
-    const target = parseInt($element.data('target'));
-    const suffix = $element.data('suffix');
-    const duration = 1500; 
-    const $this = $element;
 
-    $this.stop(true, true); 
-
-    $({ countNum: 0 }).animate({ countNum: target }, {
-        duration: duration,
-        easing: 'swing',
-        step: function() {
-            $this.text(Math.floor(this.countNum) + suffix);
-        },
-        complete: function() {
-            $this.text(target + suffix);
-        }
-    });
-}
-
-
-
-// Task 5 Refactored: Modified setupAccordion using jQuery 
-function setupAccordion() {
-    const $accordionHeaders = $('.accordion-header'); // Используем jQuery selector
-    
-    $accordionHeaders.on('click', function() {
-        const $header = $(this);
-        const $content = $header.next('.accordion-content');
-        const isContentVisible = $header.hasClass('active');
-
-        // 1. Сброс/закрытие всех остальных аккордеонов
-        $('.accordion-header').not($header).removeClass('active');
-        $('.accordion-content').not($content).css('maxHeight', '0px')
-            .find('.count-up').each(function() {
-                resetCounter($(this));
-            });
-
-        // 2. Логика открытия/закрытия текущего аккордеона
-        if (isContentVisible) {
-            // ЗАКРЫТИЕ: Сброс текущего счетчика и закрытие контента
-            $content.css('maxHeight', '0px');
-            $header.removeClass('active');
-            $content.find('.count-up').each(function() {
-                resetCounter($(this));
-            });
-            
+// --- TASK 4: Scroll Progress Bar FIX ---
+function setupScrollProgressBar() {
+    $(window).on('scroll', function() {
+        const docHeight = $(document).height();
+        const winHeight = $(window).height();
+        const scrollTop = $(window).scrollTop();
+        const scrollable = docHeight - winHeight;
+        
+        if (scrollable > 0) {
+            const progress = (scrollTop / scrollable) * 100;
+            $('#scroll-progress-bar').css('width', progress + '%');
         } else {
-            // ОТКРЫТИЕ: Запуск анимации счетчика и открытие контента
-            $content.css('maxHeight', $content.prop('scrollHeight') + 'px');
-            $header.addClass('active');
-            $content.find('.count-up').each(function() {
-                resetCounter($(this)); 
-                animateCounter($(this));
-            });
+             $('#scroll-progress-bar').css('width', '100%');
         }
     });
 }
 
 
+// Main initialization block
 $(document).ready(function() {
     console.log("jQuery is ready!"); // Task 0: Test
 
-    const registerForm = document.querySelector('.register-box form');
-    if (registerForm) {
-        registerForm.addEventListener('submit', validateRegistrationForm);
-    }
-    setupAccordion();
+    // ПРАВИЛЬНЫЙ ВЫЗОВ для Task 6
+    $('.register-box form').on('submit', validateRegistrationForm); 
+    
+    setupAccordion(); // Теперь содержит Task 5
     setupPopup();
-    setupBackgroundColorChanger(); 
-
-    // TASK 1: 
+    // setupBackgroundColorChanger(); // Удалена
     setupThemeToggle();
-
-    // TASK 4: 
     displayTimeBasedGreeting();
-
-    // TASK 3:
     setupContactFormSubmission();
     
-    // TASK 2 & 4: 
     if (document.querySelector('.city-carousel')) { 
         renderCityCarousel();
         setupCityGallery();
@@ -552,7 +500,11 @@ $(document).ready(function() {
     updateDateTime();
     setInterval(updateDateTime, 1000); 
     
+    // --- Добавляем вызовы функций для Part 1 ---
     setupFlightClassFilter(); 
     setupCityAutocomplete(); 
     setupSearchHighlighting(); 
+
+    // --- Добавляем вызовы функций для Part 2 ---
+    setupScrollProgressBar(); 
 });
