@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About Us - Baryp-Kel Airlines</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 <body>
+  <div id="scroll-progress-bar"></div>
 
   <header>
   <a href="index.html" class="logo">
@@ -28,6 +30,11 @@
 
  
   <section class="about-section">
+    <div class="search-highlight-bar">
+      <input type="text" id="highlight-keyword-input" placeholder="Search for keywords on this page...">
+      <button id="highlight-btn">Highlight</button>
+      <button id="clear-highlight-btn">Clear</button>
+    </div>
     <h1>About Us</h1>
     <p class="about-intro">
       Baryp-Kel Airlines is one of the fastest-growing airlines in Central Asia. 
@@ -42,14 +49,14 @@
           Our Achievements
         </div>
         <div class="accordion-content">
-          <p>
-            • Operating successfully on the market for <b>12 years</b><br>
-            • More than <b>15 million passengers</b> transported worldwide<br>
-            • Over <b>120 destinations</b> across Europe, Asia, and the Middle East<br>
-            • Recognized as one of the most reliable airlines in the region<br>
-            • Fleet of <b>30+ modern aircraft</b>, meeting international safety standards
-          </p>
-        </div>
+           <p>
+              • Operating successfully on the market for <b class="count-up" data-target="12" data-suffix=" years">0 years</b><br>
+              • More than <b class="count-up" data-target="15" data-suffix=" million passengers">0 million passengers</b> transported worldwide<br>
+              • Over <b class="count-up" data-target="120" data-suffix=" destinations">0 destinations</b> across Europe, Asia, and the Middle East<br>
+              • Recognized as one of the most reliable airlines in the region<br>
+              • Fleet of <b class="count-up" data-target="30" data-suffix="+ modern aircraft">0+ modern aircraft</b>, meeting international safety standards
+           </p>
+      </div>
       </div>
 
       <div class="accordion-item">

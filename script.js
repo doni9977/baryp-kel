@@ -359,7 +359,173 @@ function updateDateTime() {
 }
 
 
-document.addEventListener('DOMContentLoaded', () => {
+// --- START: jQuery-specific functions for Assignment 7 Part 1 ---
+
+// Task 1: Real-time Search and Live Filter (Services Page)
+function setupFlightClassFilter() {
+    // Используем .on('keyup') для фильтрации в реальном времени
+    $('#class-filter-input').on('keyup', function() {
+        const filterText = $(this).val().toLowerCase();
+        
+        $('.flight-classes-grid .class-card-item').each(function() {
+            const cardText = $(this).text().toLowerCase();
+            
+            if (cardText.includes(filterText)) {
+                $(this).show(); // Показать, если текст совпадает
+            } else {
+                $(this).hide(); // Скрыть, если текст не совпадает
+            }
+        });
+    });
+}
+
+// Task 2: Autocomplete Search Suggestions (Home Page)
+function setupCityAutocomplete() {
+    const $input = $('#departure-city');
+    const $suggestions = $('#city-suggestions');
+    const cityNames = cityData.map(city => city.name);
+
+    // Фильтрация и отображение предложений
+    $input.on('keyup', function() {
+        const searchText = $(this).val().toLowerCase();
+        
+        if (searchText.length === 0) {
+            $suggestions.empty().hide();
+            return;
+        }
+
+        const filteredCities = cityNames.filter(name => 
+            name.toLowerCase().startsWith(searchText)
+        );
+        
+        $suggestions.empty();
+        
+        if (filteredCities.length > 0) {
+            filteredCities.forEach(cityName => {
+                // Создание элемента предложения и обработчик клика
+                const $item = $('<div>')
+                    .addClass('suggestion-item')
+                    .text(cityName)
+                    .on('click', function() {
+                        $input.val(cityName);
+                        $suggestions.empty().hide();
+                    });
+                $suggestions.append($item);
+            });
+            $suggestions.show();
+        } else {
+            $suggestions.hide();
+        }
+    });
+
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('.input-autocomplete-wrapper').length) {
+            $suggestions.hide();
+        }
+    });
+}
+
+// Task 3: Search Highlighting (About Page)
+function setupSearchHighlighting() {
+    const $contentArea = $('.about-details, .about-intro, .partners-section'); 
+    const originalContent = {};
+
+    $contentArea.each(function(index) {
+        originalContent[index] = $(this).html();
+    });
+    
+    function clearHighlighting() {
+        $contentArea.each(function(index) {
+            $(this).html(originalContent[index]);
+        });
+    }
+
+    $('#clear-highlight-btn').on('click', clearHighlighting);
+
+    $('#highlight-btn').on('click', function() {
+        const keyword = $('#highlight-keyword-input').val().trim();
+        clearHighlighting(); 
+
+        if (keyword === '') {
+            return;
+        }
+        
+        const escapedKeyword = keyword.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+        const regex = new RegExp(`(${escapedKeyword})`, 'gi');
+        
+        const replacement = '<span class="highlight">$1</span>';
+
+        $contentArea.each(function() {
+            let textContent = $(this).html();
+            textContent = textContent.replace(regex, replacement);
+            $(this).html(textContent);
+        });
+    });
+}
+
+function animateCounter($element) {
+    const target = parseInt($element.data('target'));
+    const suffix = $element.data('suffix');
+    const duration = 1500; 
+    const $this = $element;
+
+    $this.stop(true, true); 
+
+    $({ countNum: 0 }).animate({ countNum: target }, {
+        duration: duration,
+        easing: 'swing',
+        step: function() {
+            $this.text(Math.floor(this.countNum) + suffix);
+        },
+        complete: function() {
+            $this.text(target + suffix);
+        }
+    });
+}
+
+
+
+// Task 5 Refactored: Modified setupAccordion using jQuery 
+function setupAccordion() {
+    const $accordionHeaders = $('.accordion-header'); // Используем jQuery selector
+    
+    $accordionHeaders.on('click', function() {
+        const $header = $(this);
+        const $content = $header.next('.accordion-content');
+        const isContentVisible = $header.hasClass('active');
+
+        // 1. Сброс/закрытие всех остальных аккордеонов
+        $('.accordion-header').not($header).removeClass('active');
+        $('.accordion-content').not($content).css('maxHeight', '0px')
+            .find('.count-up').each(function() {
+                resetCounter($(this));
+            });
+
+        // 2. Логика открытия/закрытия текущего аккордеона
+        if (isContentVisible) {
+            // ЗАКРЫТИЕ: Сброс текущего счетчика и закрытие контента
+            $content.css('maxHeight', '0px');
+            $header.removeClass('active');
+            $content.find('.count-up').each(function() {
+                resetCounter($(this));
+            });
+            
+        } else {
+            // ОТКРЫТИЕ: Запуск анимации счетчика и открытие контента
+            $content.css('maxHeight', $content.prop('scrollHeight') + 'px');
+            $header.addClass('active');
+            $content.find('.count-up').each(function() {
+                resetCounter($(this)); 
+                animateCounter($(this));
+            });
+        }
+    });
+}
+
+
+$(document).ready(function() {
+    console.log("jQuery is ready!"); // Task 0: Test
+
     const registerForm = document.querySelector('.register-box form');
     if (registerForm) {
         registerForm.addEventListener('submit', validateRegistrationForm);
@@ -385,4 +551,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateDateTime();
     setInterval(updateDateTime, 1000); 
+    
+    setupFlightClassFilter(); 
+    setupCityAutocomplete(); 
+    setupSearchHighlighting(); 
 });

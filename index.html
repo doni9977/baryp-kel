@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Baryp-Kel Airlines</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script> 
   
   <style>
     .responsive-cards-section {
@@ -108,11 +109,17 @@
   <section class="ticket-booking">
     <h2>Book Your Flight</h2>
     <form>
-      <input type="text" placeholder="From">
+      <div class="input-autocomplete-wrapper">
+        <input type="text" placeholder="From" id="departure-city" autocomplete="off">
+        <div id="city-suggestions" class="autocomplete-suggestions"></div>
+      </div>
+      
       <input type="text" placeholder="To">
+      
       <input type="date" placeholder="Departure">
       <input type="date" placeholder="Return">
       <input type="number" min="1" value="1" placeholder="Passengers">
+      
       <button type="submit">Search Flights</button>
     </form>
   </section>

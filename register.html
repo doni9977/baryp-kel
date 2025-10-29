@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register - Baryp-Kel Airlines</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 <body>
   <header>
@@ -50,7 +51,11 @@
             <input type="password" id="confirm-password" name="confirm-password" placeholder="Repeat password" required>
           </div>
 
-          <button type="submit" class="btn-filled-form" id="register-btn">Register</button> </form>
+          <button type="submit" class="btn-filled-form" id="register-btn">
+            <span class="button-text">Register</span>
+            <span class="spinner-border" style="display:none;"></span>
+          </button>
+        </form>
         <p>Already have an account? <a href="login.html">Login here</a></p>
       </div>
     </div>

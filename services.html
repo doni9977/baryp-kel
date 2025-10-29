@@ -6,6 +6,7 @@
   <title>Baryp-Kel Airlines | Services</title>
   
   <link rel="stylesheet" href="style.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 <body>
 
@@ -30,10 +31,6 @@
     <section class="services-section" id="main-services-content">
       <h1 class="services-title">Our Services</h1>
       
-      <div class="bg-changer-container">
-        <button id="change-bg-btn">Change Page Background Color</button> 
-      </div>
-
       <h2>Popular Cities in Kazakhstan</h2>
       
       <div class="city-carousel-wrapper">
@@ -42,7 +39,12 @@
             </div>
           </div>
       </div>
+      
       <h2 class="flight-classes-title">Flight Classes</h2>
+      
+      <div class="filter-search-bar">
+        <input type="text" id="class-filter-input" placeholder="Filter Flight Classes by name...">
+      </div>
       <div class="flight-classes-grid">
         <div class="class-card-item">
           <div class="class-card">
