@@ -1,4 +1,3 @@
-// TASK 4: 
 const cityData = [
     { name: 'Astana', image: 'image/Astana.jpeg' },
     { name: 'Almaty', image: 'image/Almaty.jpeg' },
@@ -11,7 +10,6 @@ const cityData = [
     { name: 'Karganda', image: 'image/Karganda.jpeg' },
 ]; 
 
-// TASK 6: 
 const notificationSound = new Audio('notification.mp3'); 
 
 function playNotificationSound() {
@@ -21,13 +19,33 @@ function playNotificationSound() {
     });
 }
 
+function showToast(message, type = 'success') {
+    const $toastContainer = $('#toast-container');
+    if (!$toastContainer.length) return;
 
-// --- START: Task 6 Logic (Loading Spinner) ---
+    const $toast = $('<div></div>')
+        .addClass('toast ' + type)
+        .text(message);
+
+    $toastContainer.append($toast);
+
+    setTimeout(() => {
+        $toast.addClass('show');
+    }, 100);
+
+    setTimeout(() => {
+        $toast.removeClass('show');
+    }, 3000);
+
+    setTimeout(() => {
+        $toast.remove();
+    }, 3500); 
+}
+
 function validateRegistrationForm(event) {
     const $form = $('.register-box form');
     if (!$form.length) return true;
 
-    // Сброс ошибок
     $form.find('.error-message').remove();
     $form.find('.input-error').removeClass('input-error');
 
@@ -59,7 +77,6 @@ function validateRegistrationForm(event) {
         return;
     }
 
-    // Task 6: Логика спиннера
     event.preventDefault(); 
     const $button = $('#register-btn');
     
@@ -68,17 +85,14 @@ function validateRegistrationForm(event) {
     $button.prop('disabled', true); 
     
     setTimeout(() => {
-        alert('Registration successful!'); 
+        showToast('Registration successful!'); 
         $button.find('.button-text').text('Register');
         $button.find('.spinner-border').hide();
         $button.prop('disabled', false);
         $form.get(0).reset(); 
     }, 2000); 
 }
-// --- END: Task 6 Logic ---
 
-
-// --- START: Task 5 Logic (Animated Number Counter) ---
 function animateCounter($element) {
     const target = parseInt($element.data('target'));
     const suffix = $element.data('suffix');
@@ -105,7 +119,6 @@ function resetCounter($element) {
     $element.text(initialText);
 }
 
-
 function setupAccordion() {
     const $accordionHeaders = $('.accordion-header'); 
     
@@ -114,14 +127,12 @@ function setupAccordion() {
         const $content = $header.next('.accordion-content');
         const isContentVisible = $header.hasClass('active');
 
-        // 1. Сброс/закрытие всех остальных аккордеонов
         $('.accordion-header').not($header).removeClass('active');
         $('.accordion-content').not($content).css('maxHeight', '0px')
             .find('.count-up').each(function() {
                 resetCounter($(this));
             });
 
-        // 2. Логика открытия/закрытия текущего аккордеона
         if (isContentVisible) {
             $content.css('maxHeight', '0px');
             $header.removeClass('active');
@@ -139,10 +150,7 @@ function setupAccordion() {
         }
     });
 }
-// --- END: Task 5 Logic ---
 
-
-// --- Task 6: Popup Logic (оставляем, как есть) ---
 function setupPopup() {
     const openButton = document.querySelector('.hero-buttons .btn-filled'); 
     const closeButton = document.getElementById('popup-close');
@@ -181,8 +189,6 @@ function setupPopup() {
     }
 }
 
-
-// --- Task 1: Theme Toggle (оставляем, как есть) ---
 function setupThemeToggle() {
     const toggleButton = document.getElementById('theme-toggle-btn');
     const body = document.body;
@@ -214,7 +220,6 @@ function setupThemeToggle() {
     }
 }
 
-// --- Task 4: Greeting (оставляем, как есть) ---
 function displayTimeBasedGreeting() {
     const greetingElement = document.getElementById('time-based-greeting');
     if (!greetingElement) return;
@@ -239,7 +244,6 @@ function displayTimeBasedGreeting() {
     greetingElement.textContent = greeting;
 }
 
-// --- Contact Form (оставляем, как есть) ---
 function submitDataAsync(data, callback) {
     console.log('Simulating data submission:', data);
     
@@ -251,7 +255,6 @@ function submitDataAsync(data, callback) {
 
 function setupContactFormSubmission() {
     const form = document.getElementById('contact-form');
-    const successMessage = document.getElementById('contact-success-message');
     if (!form) return;
 
     form.addEventListener('submit', (event) => {
@@ -266,20 +269,14 @@ function setupContactFormSubmission() {
         submitDataAsync(formData, (isSuccess) => {
             if (isSuccess) {
                 form.reset(); 
-                successMessage.style.display = 'block'; 
-                
-                
-                setTimeout(() => {
-                    successMessage.style.display = 'none';
-                }, 5000);
+                showToast('Message sent successfully!');
             } else {
-                alert('Submission failed. Please try again.');
+                showToast('Submission failed. Please try again.', 'error');
             }
         });
     });
 }
 
-// --- Cities (оставляем, как есть) ---
 function renderCityCarousel() {
     const carouselInner = document.querySelector('.city-carousel');
     if (!carouselInner) return;
@@ -337,7 +334,6 @@ function setupCityGallery() {
     });
 }
 
-
 function updateDateTime() {
     const dateTimeElement = document.getElementById('current-date-time');
 
@@ -360,8 +356,6 @@ function updateDateTime() {
     }
 }
 
-
-// --- TASK 1: Live Filter (оставляем, как есть) ---
 function setupFlightClassFilter() {
     $('#class-filter-input').on('keyup', function() {
         const filterText = $(this).val().toLowerCase();
@@ -378,7 +372,6 @@ function setupFlightClassFilter() {
     });
 }
 
-// --- TASK 2: Autocomplete (оставляем, как есть) ---
 function setupCityAutocomplete() {
     const $input = $('#departure-city');
     const $suggestions = $('#city-suggestions');
@@ -422,7 +415,6 @@ function setupCityAutocomplete() {
     });
 }
 
-// --- TASK 3: Search Highlighting (оставляем, как есть) ---
 function setupSearchHighlighting() {
     const $contentArea = $('.about-details, .about-intro, .partners-section'); 
     const originalContent = {};
@@ -459,8 +451,6 @@ function setupSearchHighlighting() {
     });
 }
 
-
-// --- TASK 4: Scroll Progress Bar FIX ---
 function setupScrollProgressBar() {
     $(window).on('scroll', function() {
         const docHeight = $(document).height();
@@ -477,17 +467,112 @@ function setupScrollProgressBar() {
     });
 }
 
+function setupCopyToClipboard() {
+    $('.btn-copy').on('click', function() {
+        const $button = $(this);
+        const textToCopy = $button.siblings('.text-to-copy').text().trim();
 
-// Main initialization block
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                $button.addClass('copied');
+                $button.find('.tooltip-text').text('Copied!');
+                
+                setTimeout(() => {
+                    $button.removeClass('copied');
+                    $button.find('.tooltip-text').text('Copy to clipboard');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                showToast('Failed to copy', 'error');
+            });
+        }
+    });
+}
+
+function checkLazyImages() {
+    const $window = $(window);
+    const windowHeight = $window.height();
+    const scrollTop = $window.scrollTop();
+    const fold = scrollTop + windowHeight;
+
+    $('.lazy-load').each(function() {
+        const $image = $(this);
+        if ($image.offset().top < fold) {
+            const dataSrc = $image.attr('data-src');
+            if (dataSrc) {
+                $image.attr('src', dataSrc).on('load', function() {
+                    $(this).removeClass('lazy-load');
+                });
+            }
+        }
+    });
+}
+
+function setupLazyLoading() {
+    $(window).on('scroll resize', checkLazyImages);
+    checkLazyImages(); 
+}
+
+function setupServiceClassModal() {
+    const classInfo = {
+        'economy': {
+            title: 'Economy Class',
+            description: 'The perfect choice for travelers who value affordability. You get a comfortable seat, basic service, and the opportunity to enjoy your flight at the best price.'
+        },
+        'comfort': {
+            title: 'Comfort Class',
+            description: 'More than just economy. This class offers extra legroom, priority boarding, and enhanced in-flight dining. An excellent combination of price and comfort.'
+        },
+        'business': {
+            title: 'Business Class',
+            description: 'The ultimate in privileges. You can expect seats that convert into a full bed, an exclusive menu, access to business lounges, and personal service on board.'
+        }
+    };
+
+    const $modalOverlay = $('#class-modal-overlay');
+    const $modalContent = $('.class-modal-content');
+    const $modalTitle = $('#class-modal-title');
+    const $modalDescription = $('#class-modal-description');
+
+    $('.btn-learn-more').on('click', function(e) {
+        e.preventDefault(); 
+
+        const classKey = $(this).data('class'); 
+        const info = classInfo[classKey];
+
+        if (info) {
+            $modalTitle.text(info.title);
+            $modalDescription.text(info.description);
+
+            $modalOverlay.css('display', 'flex');
+            setTimeout(() => {
+                $modalContent.addClass('show');
+            }, 10);
+        }
+    });
+
+    function closeModal() {
+        $modalContent.removeClass('show');
+        setTimeout(() => {
+            $modalOverlay.css('display', 'none');
+        }, 300); 
+    }
+
+    $('#class-modal-close').on('click', closeModal);
+    $modalOverlay.on('click', function(e) {
+        if (e.target === this) { 
+            closeModal();
+        }
+    });
+}
+
 $(document).ready(function() {
-    console.log("jQuery is ready!"); // Task 0: Test
+    console.log("jQuery is ready!"); 
 
-    // ПРАВИЛЬНЫЙ ВЫЗОВ для Task 6
     $('.register-box form').on('submit', validateRegistrationForm); 
     
-    setupAccordion(); // Теперь содержит Task 5
+    setupAccordion(); 
     setupPopup();
-    // setupBackgroundColorChanger(); // Удалена
     setupThemeToggle();
     displayTimeBasedGreeting();
     setupContactFormSubmission();
@@ -500,83 +585,13 @@ $(document).ready(function() {
     updateDateTime();
     setInterval(updateDateTime, 1000); 
     
-    // --- Добавляем вызовы функций для Part 1 ---
     setupFlightClassFilter(); 
     setupCityAutocomplete(); 
     setupSearchHighlighting(); 
-
-    // --- Добавляем вызовы функций для Part 2 ---
     setupScrollProgressBar(); 
-});
 
-// --- START: Logic for Service Class Modal ---
-function setupServiceClassModal() {
-    // 1. Информация о классах
-    const classInfo = {
-        'economy': {
-            title: 'Economy Class',
-            description: 'Идеальный выбор для путешественников, ценящих доступность. Вы получаете комфортное кресло, базовое обслуживание и возможность насладиться полетом по самой выгодной цене.'
-        },
-        'comfort': {
-            title: 'Comfort Class',
-            description: 'Больше, чем просто эконом. Этот класс предлагает увеличенное пространство для ног, приоритетную посадку на борт и улучшенное бортовое питание. Отличное сочетание цены и комфорта.'
-        },
-        'business': {
-            title: 'Business Class',
-            description: 'Максимум привилегий. Вас ждут кресла, раскладывающиеся в полноценную кровать, эксклюзивное меню, доступ в бизнес-залы и персональное обслуживание на борту.'
-        }
-    };
-
-    // 2. Находим элементы модального окна
-    const $modalOverlay = $('#class-modal-overlay');
-    const $modalContent = $('.class-modal-content');
-    const $modalTitle = $('#class-modal-title');
-    const $modalDescription = $('#class-modal-description');
-
-    // 3. Открываем модальное окно при нажатии на кнопку
-    $('.btn-learn-more').on('click', function(e) {
-        e.preventDefault(); // Остановить переход по ссылке #
-
-        const classKey = $(this).data('class'); // Получаем 'economy', 'comfort' или 'business'
-        const info = classInfo[classKey];
-
-        if (info) {
-            // 4. Заполняем модальное окно
-            $modalTitle.text(info.title);
-            $modalDescription.text(info.description);
-
-            // 5. Показываем модальное окно
-            $modalOverlay.css('display', 'flex');
-            setTimeout(() => {
-                $modalContent.addClass('show');
-            }, 10);
-        }
-    });
-
-    // 6. Функция закрытия модального окна
-    function closeModal() {
-        $modalContent.removeClass('show');
-        setTimeout(() => {
-            $modalOverlay.css('display', 'none');
-        }, 300); // 300ms - время анимации
-    }
-
-    // 7. Закрываем по кнопке "X" или по клику на фон
-    $('#class-modal-close').on('click', closeModal);
-    $modalOverlay.on('click', function(e) {
-        if (e.target === this) { // Если клик был именно по оверлею, а не по контенту
-            closeModal();
-        }
-    });
-}
-$(document).ready(function() {
-    console.log("jQuery is ready!"); 
-
-    // ... (тут все ваши существующие setup-функции) ...
-    
     setupCopyToClipboard();
     setupLazyLoading();
 
-    // --- ДОБАВЬТЕ ЭТУ СТРОКУ ---
     setupServiceClassModal(); 
 });
