@@ -508,3 +508,75 @@ $(document).ready(function() {
     // --- Добавляем вызовы функций для Part 2 ---
     setupScrollProgressBar(); 
 });
+
+// --- START: Logic for Service Class Modal ---
+function setupServiceClassModal() {
+    // 1. Информация о классах
+    const classInfo = {
+        'economy': {
+            title: 'Economy Class',
+            description: 'Идеальный выбор для путешественников, ценящих доступность. Вы получаете комфортное кресло, базовое обслуживание и возможность насладиться полетом по самой выгодной цене.'
+        },
+        'comfort': {
+            title: 'Comfort Class',
+            description: 'Больше, чем просто эконом. Этот класс предлагает увеличенное пространство для ног, приоритетную посадку на борт и улучшенное бортовое питание. Отличное сочетание цены и комфорта.'
+        },
+        'business': {
+            title: 'Business Class',
+            description: 'Максимум привилегий. Вас ждут кресла, раскладывающиеся в полноценную кровать, эксклюзивное меню, доступ в бизнес-залы и персональное обслуживание на борту.'
+        }
+    };
+
+    // 2. Находим элементы модального окна
+    const $modalOverlay = $('#class-modal-overlay');
+    const $modalContent = $('.class-modal-content');
+    const $modalTitle = $('#class-modal-title');
+    const $modalDescription = $('#class-modal-description');
+
+    // 3. Открываем модальное окно при нажатии на кнопку
+    $('.btn-learn-more').on('click', function(e) {
+        e.preventDefault(); // Остановить переход по ссылке #
+
+        const classKey = $(this).data('class'); // Получаем 'economy', 'comfort' или 'business'
+        const info = classInfo[classKey];
+
+        if (info) {
+            // 4. Заполняем модальное окно
+            $modalTitle.text(info.title);
+            $modalDescription.text(info.description);
+
+            // 5. Показываем модальное окно
+            $modalOverlay.css('display', 'flex');
+            setTimeout(() => {
+                $modalContent.addClass('show');
+            }, 10);
+        }
+    });
+
+    // 6. Функция закрытия модального окна
+    function closeModal() {
+        $modalContent.removeClass('show');
+        setTimeout(() => {
+            $modalOverlay.css('display', 'none');
+        }, 300); // 300ms - время анимации
+    }
+
+    // 7. Закрываем по кнопке "X" или по клику на фон
+    $('#class-modal-close').on('click', closeModal);
+    $modalOverlay.on('click', function(e) {
+        if (e.target === this) { // Если клик был именно по оверлею, а не по контенту
+            closeModal();
+        }
+    });
+}
+$(document).ready(function() {
+    console.log("jQuery is ready!"); 
+
+    // ... (тут все ваши существующие setup-функции) ...
+    
+    setupCopyToClipboard();
+    setupLazyLoading();
+
+    // --- ДОБАВЬТЕ ЭТУ СТРОКУ ---
+    setupServiceClassModal(); 
+});

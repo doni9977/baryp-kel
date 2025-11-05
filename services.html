@@ -52,7 +52,7 @@
             <div class="card-content">
               <h3>Economy Class</h3>
               <p>Affordable travel with essential comfort and service.</p>
-              <a href="#" class="btn-outline-small">Learn More</a>
+              <a href="#" class="btn-outline-small btn-learn-more" data-class="economy">Learn More</a>
             </div>
           </div>
         </div>
@@ -62,12 +62,7 @@
             <div class="card-content">
               <h3>Comfort Class</h3>
               <p>Extra space, priority boarding, and better seating.</p>
-              <a href="#" class="btn-filled-small">Book Now</a>
-              
-              <div class="button-group">
-                <button type="button" class="btn-secondary-small">Add Baggage</button>
-                <button type="button" class="btn-secondary-small">Choose Seat</button>
-              </div>
+             <a href="#" class="btn-outline-small btn-learn-more" data-class="comfort">Learn More</a>
             </div>
           </div>
         </div>
@@ -77,12 +72,20 @@
             <div class="card-content">
               <h3>Business Class</h3>
               <p>Premium service, luxury seats, and exclusive lounges.</p>
-              <a href="#" class="btn-outline-small">Learn More</a>
+              <a href="#" class="btn-outline-small btn-learn-more" data-class="business">Learn More</a>
             </div>
           </div>
         </div>
       </div>
+      <div id="class-modal-overlay" class="class-modal-overlay">
+        <div class="class-modal-content">
+          <button id="class-modal-close" class="class-modal-close">&times;</button>
+          <h2 id="class-modal-title"></h2>
+           <p id="class-modal-description"></p>
+    </div>
+  </div>
     </section>
+    
   </main>
   
   <footer class="footer-services">
